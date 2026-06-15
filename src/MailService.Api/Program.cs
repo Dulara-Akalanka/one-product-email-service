@@ -39,7 +39,9 @@ var app = builder.Build();
 app.MapOpenApi();
 app.MapScalarApiReference(options => options.WithTitle("MailService API"));
 
-app.UseHttpsRedirection();
+// TLS is terminated by the host/edge in every target deployment
+// (Azure App Service "HTTPS Only", IIS bindings, or a reverse proxy/gateway),
+// so no in-process HTTPS redirect — it only warns on HTTP and risks proxy loops.
 app.UseAuthentication();
 app.UseAuthorization();
 

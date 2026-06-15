@@ -1,4 +1,4 @@
-@MailService.Api_HostAddress = http://localhost:5147
+@MailService.Api_HostAddress = http://localhost:5247
 
 GET {{MailService.Api_HostAddress}}/weatherforecast/
 Accept: application/json

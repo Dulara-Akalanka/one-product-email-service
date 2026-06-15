@@ -2,7 +2,7 @@
 
 A centralized, **send-only** mail service. Internal systems call it to send email via Microsoft Graph; the service authenticates each caller with a Keycloak-issued JWT and sends from that system's own mailbox using per-system Graph credentials stored in Azure Key Vault.
 
-> One-way only: callers POST a message, the service relays it to Graph and returns the result. No mailbox reading.
+
 
 ## Solution layout
 
@@ -13,7 +13,26 @@ A centralized, **send-only** mail service. Internal systems call it to send emai
 | `src/MailService.Functions` | Azure Functions isolated-worker host (HTTP trigger) for Azure. JWT validated in worker middleware. |
 | `tests/MailService.Core.Tests` | xUnit tests for the pure mapping/build logic. |
 
-Both hosts expose the same endpoint: `POST /api/mail/send` (and an anonymous `GET /health`).
+Both hosts expose the same `POST /api/mail/send` and `GET /health`; the API host additionally serves the docs.
+
+## API endpoints & docs
+
+| Method & path | Auth | Hosts | Purpose |
+|---|---|---|---|
+| `POST /api/mail/send` | Bearer + `mail.send` scope | API + Functions | Send an email — `To`/`Cc`/`Bcc` + base64 attachments. |
+| `GET /health` | Anonymous | API + Functions | Liveness probe → `{ "status": "healthy" }`. |
+| `GET /scalar` | Anonymous | API only | **Scalar** — interactive API reference (browse models + try requests in the browser). |
+| `GET /openapi/v1.json` | Anonymous | API only | OpenAPI 3 document — consumed by Scalar, Postman, or client codegen. |
+
+Local URLs on the API `http` launch profile (base `http://localhost:5247`):
+
+- Scalar UI → <http://localhost:5247/scalar>
+- OpenAPI JSON → <http://localhost:5247/openapi/v1.json>
+- Health → <http://localhost:5247/health>
+
+The Functions host serves the same `/api/mail/send` and `/health` (default `http://localhost:7071`) but **no** Scalar/OpenAPI — the API host is the documentation surface.
+
+> Scalar's **Authorize** button isn't wired yet (see TODO). For now, paste the bearer token straight into the request's `Authorization` header in Scalar.
 
 ## Authentication (inbound)
 
@@ -68,11 +87,13 @@ The Graph app needs the **`Mail.Send`** application permission (admin-consented)
 ## Run locally
 
 ```powershell
-# API host (Scalar docs at https://localhost:<port>/scalar)
+# API host  ->  http://localhost:5247  (Scalar docs at /scalar)
 dotnet run --project src/MailService.Api
 
-# Functions host
-dotnet run --project src/MailService.Functions
+# Functions host  ->  http://localhost:7071
+# Needs Azure Functions Core Tools (func); MUST run from the project folder.
+cd src/MailService.Functions
+func start
 ```
 
 For local dev the API uses `appsettings.Development.json` (`RequireHttpsMetadata: false`).
