@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MailService.Api/MailService.Api.csproj" />
+    <Project Path="src/MailService.Core/MailService.Core.csproj" />
+    <Project Path="src/MailService.Functions/MailService.Functions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MailService.Core.Tests/MailService.Core.Tests.csproj" />
+  </Folder>
+</Solution>
